@@ -65,7 +65,7 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin, SDM.IOnceSa
             {
                 if (insn.Is(RefEmit.OpCodes.Ldstr, "Hunter"))
                 {
-                    yield return HL.CodeInstruction.CallClosure((System.Func<string>)StartCrestName);
+                    yield return HL.CodeInstruction.Call(typeof(StartCrestSelectorPlugin), nameof(StartCrestSelectorPlugin.StartCrestName));
                 }
                 else
                 {
@@ -92,7 +92,9 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin, SDM.IOnceSa
             {
                 if (insn.Calls(hunterCrestGetter))
                 {
-                    yield return HL.CodeInstruction.Call(typeof(StartCrestSelectorPlugin), nameof(StartCrestSelectorPlugin.StartCrestObject));
+                    var newCall = HL.CodeInstruction.Call(typeof(StartCrestSelectorPlugin), nameof(StartCrestSelectorPlugin.StartCrestObject));
+                    newCall.labels = insn.labels;
+                    yield return newCall;
                 }
                 else
                 {
