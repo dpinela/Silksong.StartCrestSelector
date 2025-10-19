@@ -1,4 +1,4 @@
-internal enum Crest
+public enum Crest
 {
     Hunter,
     Reaper,

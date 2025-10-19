@@ -1,14 +1,15 @@
-using BIE = BepInEx;
+using Bep = BepInEx;
 using HL = HarmonyLib;
 using static HarmonyLib.CodeInstructionExtensions;
 using RefEmit = System.Reflection.Emit;
 using CG = System.Collections.Generic;
+using SDM = Silksong.SaveDataManager;
 
 namespace Silksong.StartCrestSelector;
 
-// TODO - adjust the plugin guid as needed
-[BIE.BepInAutoPlugin(id: "silk.song.start.crest.selector", "StartCrestSelector", "1.0.0")]
-public partial class StartCrestSelectorPlugin : BIE.BaseUnityPlugin
+[Bep.BepInAutoPlugin(id: "silk.song.startcrestselector", "StartCrestSelector", "1.0.0")]
+[Bep.BepInDependency("silk.song.savedatamanager", "1.0.0")]
+public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin, SDM.IOnceSaveDataMod<SaveData>
 {
     internal Settings? ModSettings;
 
@@ -18,7 +19,7 @@ public partial class StartCrestSelectorPlugin : BIE.BaseUnityPlugin
     {
         ModSettings = new(Config);
         Instance = this;
-        new HL.Harmony("silk.song.start.crest.selector").PatchAll();
+        new HL.Harmony("silk.song.startcrestselector").PatchAll();
     }
 
     private static readonly string[] trueCrestNames = new[]
@@ -34,6 +35,27 @@ public partial class StartCrestSelectorPlugin : BIE.BaseUnityPlugin
         "Cloakless"
     };
 
+    public SaveData? OnceSaveData { get; set; }
+
+    private static readonly System.Func<ToolCrest>[] crestGetters = new[]
+    {
+        () => GlobalSettings.Gameplay.HunterCrest,
+        () => GlobalSettings.Gameplay.ReaperCrest,
+        () => GlobalSettings.Gameplay.WandererCrest,
+        () => GlobalSettings.Gameplay.WarriorCrest,
+        () => GlobalSettings.Gameplay.WitchCrest,
+        () => GlobalSettings.Gameplay.ToolmasterCrest,
+        () => GlobalSettings.Gameplay.SpellCrest,
+        () => GlobalSettings.Gameplay.CursedCrest,
+        () => GlobalSettings.Gameplay.CloaklessCrest,
+    };
+
+    private static string StartCrestName() =>
+        trueCrestNames[(int)Instance!.ModSettings!.StartCrest];
+
+    private static ToolCrest StartCrestObject() =>
+        Instance!.OnceSaveData == null ? GlobalSettings.Gameplay.HunterCrest : crestGetters[(int)Instance!.OnceSaveData.StartCrest]();
+
     [HL.HarmonyPatch(typeof(PlayerData), nameof(PlayerData.SetupNewPlayerData))]
     private static class StartCrestPatch
     {
@@ -43,7 +65,7 @@ public partial class StartCrestSelectorPlugin : BIE.BaseUnityPlugin
             {
                 if (insn.Is(RefEmit.OpCodes.Ldstr, "Hunter"))
                 {
-                    yield return new HL.CodeInstruction(RefEmit.OpCodes.Ldstr, trueCrestNames[(int)Instance!.ModSettings!.StartCrest]);
+                    yield return HL.CodeInstruction.CallClosure((System.Func<string>)StartCrestName);
                 }
                 else
                 {
@@ -54,7 +76,29 @@ public partial class StartCrestSelectorPlugin : BIE.BaseUnityPlugin
 
         private static void Postfix(PlayerData __instance)
         {
-            __instance.CurrentCrestID = trueCrestNames[(int)Instance!.ModSettings!.StartCrest];
+            var crest = Instance!.ModSettings!.StartCrest;
+            __instance.CurrentCrestID = trueCrestNames[(int)crest];
+            Instance!.OnceSaveData = new() { StartCrest = crest };
+        }
+    }
+
+    [HL.HarmonyPatch(typeof(GameManager), nameof(GameManager.StartAct3))]
+    private static class Act3CrestPatch
+    {
+        private static CG.IEnumerable<HL.CodeInstruction> Transpiler(CG.IEnumerable<HL.CodeInstruction> orig)
+        {
+            var hunterCrestGetter = typeof(GlobalSettings.Gameplay).GetMethod("get_HunterCrest");
+            foreach (var insn in orig)
+            {
+                if (insn.Calls(hunterCrestGetter))
+                {
+                    yield return HL.CodeInstruction.Call(typeof(StartCrestSelectorPlugin), nameof(StartCrestSelectorPlugin.StartCrestObject));
+                }
+                else
+                {
+                    yield return insn;
+                }
+            }
         }
     }
 }
