@@ -3,12 +3,12 @@ using HL = HarmonyLib;
 using static HarmonyLib.CodeInstructionExtensions;
 using RefEmit = System.Reflection.Emit;
 using CG = System.Collections.Generic;
-using SDM = Silksong.SaveDataManager;
+using SDM = Silksong.DataManager;
 
 namespace Silksong.StartCrestSelector;
 
 [Bep.BepInAutoPlugin(id: "silk.song.startcrestselector", "StartCrestSelector", "1.0.0")]
-[Bep.BepInDependency("silk.song.savedatamanager", "1.0.0")]
+[Bep.BepInDependency("org.silksong-modding.datamanager")]
 public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin, SDM.IOnceSaveDataMod<SaveData>
 {
     internal Settings? ModSettings;
