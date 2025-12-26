@@ -78,7 +78,14 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin, SDM.IOnceSa
         {
             var crest = Instance!.ModSettings!.StartCrest;
             __instance.CurrentCrestID = trueCrestNames[(int)crest];
-            Instance!.OnceSaveData = new() { StartCrest = crest };
+            if (crest == Crest.Hunter)
+            {
+                Instance!.OnceSaveData = null;
+            }
+            else
+            {
+                Instance!.OnceSaveData = new() { StartCrest = crest };
+            }
         }
     }
 
