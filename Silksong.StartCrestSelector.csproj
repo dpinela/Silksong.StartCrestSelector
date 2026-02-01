@@ -34,6 +34,12 @@
     <PackageReference Include="Silksong.DataManager" Version="1.1.0" />
     <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" />
     <PackageReference Include="Silksong.GameLibs" Version="*-*" PrivateAssets="all" />
+    <Reference Include="ItemChanger.Core">
+      <HintPath>$(HKSSPATH)/BepInEx/plugins/homothety-ItemChanger.Silksong/ItemChanger.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="ItemChanger.Silksong">
+      <HintPath>$(HKSSPATH)/BepInEx/plugins/homothety-ItemChanger.Silksong/ItemChanger.Silksong.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
   <ItemGroup>
