@@ -33,17 +33,9 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             var crest = Instance!.ModSettings!.StartCrest;
             if (crest != Crest.Hunter)
             {
-                IC.ItemChangerHost.Singleton.ActiveProfile?.Dispose();
-                var profile = new IC.ItemChangerProfile(IC.ItemChangerHost.Singleton);
+                var profile = IC.ItemChangerHost.Singleton.ActiveProfile
+                    ?? new(IC.ItemChangerHost.Singleton);
                 profile.Modules.Add(new StartCrestReplacementModule(crest));
-                profile.Modules.Add(new ICSS.Modules.StartDefModule
-                {
-                    StartDef = new ICSS.StartDefs.TransitionOffsetStartDef
-                    {
-                        SceneName = "Tut_02",
-                        GateName = "right1",
-                    }
-                });
             }
         }
     }

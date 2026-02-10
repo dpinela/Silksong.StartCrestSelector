@@ -11,7 +11,7 @@ namespace Silksong.StartCrestSelector;
 [IC.Modules.SingletonModule]
 public class StartCrestReplacementModule : IC.Modules.Module
 {
-    public readonly Crest ReplacementCrest;
+    public Crest ReplacementCrest;
 
     public StartCrestReplacementModule(Crest c)
     {
