@@ -11,12 +11,7 @@ namespace Silksong.StartCrestSelector;
 [IC.Modules.SingletonModule]
 public class StartCrestReplacementModule : IC.Modules.Module
 {
-    public Crest ReplacementCrest;
-
-    public StartCrestReplacementModule(Crest c)
-    {
-        ReplacementCrest = c;
-    }
+    public required Crest ReplacementCrest;
 
     [JsonIgnore]
     private RD.ILHook? act3Hook;

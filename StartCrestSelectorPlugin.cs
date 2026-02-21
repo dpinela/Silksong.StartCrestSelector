@@ -33,9 +33,15 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             var crest = Instance!.ModSettings!.StartCrest;
             if (crest != Crest.Hunter)
             {
+                LogInfo("Setting up profile");
                 var profile = IC.ItemChangerHost.Singleton.ActiveProfile
                     ?? new(IC.ItemChangerHost.Singleton);
-                profile.Modules.Add(new StartCrestReplacementModule(crest));
+                profile.Modules.Add(new StartCrestReplacementModule() { ReplacementCrest = crest });
+                var chapelModule = ChapelPermanentOpenModule.ForCrest(crest);
+                if (chapelModule != null)
+                {
+                    profile.Modules.Add(chapelModule);
+                }
             }
         }
     }
