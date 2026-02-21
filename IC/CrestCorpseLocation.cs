@@ -36,10 +36,20 @@ public class CrestCorpseLocation : IC.Locations.AutoLocation
                 fsm.SendEvent("UNLOCKED");
             }
         });
+
         var crestChangeState = fsm.MustGetState("Crest Change");
         crestChangeState.RemoveActionsOfType<PM.Actions.UnlockCrest>();
         crestChangeState.RemoveActionsOfType<PM.Actions.AutoEquipCrestV2>();
         crestChangeState.RemoveActionsOfType<PM.Actions.ToolsActiveStateControlV2>();
         crestChangeState.InsertMethod(0, GiveAll);
+
+        var crestMsgState = fsm.MustGetState("Crest Msg");
+        crestMsgState.RemoveActionsOfType<PM.Actions.ShowToolCrestUIMsg>();
+
+        var crestGetAnticState = fsm.MustGetState("Crest Get Antic");
+        crestGetAnticState.RemoveLastActionOfType<PM.Actions.Wait>();
+        crestGetAnticState.RemoveLastActionMatching(act => 
+            act is PM.Actions.SendEventByName send
+            && send.sendEvent.Value == "CREST CHANGE ANTIC");
     }
 }

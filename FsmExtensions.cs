@@ -14,4 +14,17 @@ internal static class FsmExtensions
         }
         return state;
     }
+
+    public static void RemoveLastActionMatching(this PM.FsmState state, System.Func<PM.FsmStateAction, bool> predicate)
+    {
+        var n = state.actions.Length;
+        for (var i = n - 1; i >= 0; i--)
+        {
+            if (predicate(state.actions[i]))
+            {
+                state.RemoveAction(i);
+                return;
+            }
+        }
+    }
 }
