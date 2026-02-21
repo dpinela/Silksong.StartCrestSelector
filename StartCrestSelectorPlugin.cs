@@ -55,7 +55,12 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             {
                 SceneName = "Tut_05",
                 Name = ICSS.RawData.LocationNames.Crest_of_Shaman,
-            }
+            },
+            new YarnabyLocation()
+            {
+                SceneName = "Belltown_Room_doctor",
+                Name = ICSS.RawData.LocationNames.Crest_of_Witch,
+            },
         ];
         var sheet = new IC.FinderSheet<IC.Locations.Location>(locs.ToDictionary(loc => loc.Name), 0);
         IC.ItemChangerHost.Singleton.Finder.DefineLocationSheet(sheet);
@@ -88,6 +93,7 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
                     Crest.Wanderer => ICSS.RawData.LocationNames.Crest_of_Wanderer,
                     Crest.Architect => ICSS.RawData.LocationNames.Crest_of_Architect,
                     Crest.Shaman => ICSS.RawData.LocationNames.Crest_of_Shaman,
+                    Crest.Witch => ICSS.RawData.LocationNames.Crest_of_Witch,
                     _ => null,
                 };
                 if (locName != null)
