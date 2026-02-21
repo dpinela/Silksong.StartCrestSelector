@@ -2,6 +2,8 @@ using Bep = BepInEx;
 using HL = HarmonyLib;
 using IC = ItemChanger;
 using ICSS = ItemChanger.Silksong;
+using CG = System.Collections.Generic;
+using static System.Linq.Enumerable;
 
 namespace Silksong.StartCrestSelector;
 
@@ -28,11 +30,35 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
 
     private void RegisterLocations()
     {
-        IC.ItemChangerHost.Singleton.Finder.DefineLocation(new CrestCorpseLocation()
-        {
-            SceneName = "Chapel_Wanderer",
-            Name = "Wanderer_Crest",
-        });
+        CG.List<IC.Locations.Location> locs = [
+            new CrestCorpseLocation()
+            {
+                SceneName = "Chapel_Wanderer",
+                Name = ICSS.RawData.LocationNames.Crest_of_Wanderer,
+            },
+            new CrestCorpseLocation()
+            {
+                SceneName = "Greymoor_20c",
+                Name = ICSS.RawData.LocationNames.Crest_of_Reaper,
+            },
+            new CrestCorpseLocation()
+            {
+                SceneName = "Ant_19",
+                Name = ICSS.RawData.LocationNames.Crest_of_Beast,
+            },
+            new CrestCorpseLocation()
+            {
+                SceneName = "Under_20",
+                Name = ICSS.RawData.LocationNames.Crest_of_Architect,
+            },
+            new CrestCorpseLocation()
+            {
+                SceneName = "Tut_05",
+                Name = ICSS.RawData.LocationNames.Crest_of_Shaman,
+            }
+        ];
+        var sheet = new IC.FinderSheet<IC.Locations.Location>(locs.ToDictionary(loc => loc.Name), 0);
+        IC.ItemChangerHost.Singleton.Finder.DefineLocationSheet(sheet);
     }
 
     [HL.HarmonyPatch(typeof(UIManager), nameof(UIManager.StartNewGame))]
@@ -43,19 +69,32 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             var crest = Instance!.ModSettings!.StartCrest;
             if (crest != Crest.Hunter)
             {
-                LogInfo("Setting up profile");
                 var profile = IC.ItemChangerHost.Singleton.ActiveProfile
                     ?? new(IC.ItemChangerHost.Singleton);
                 profile.Modules.Add(new StartCrestReplacementModule() { ReplacementCrest = crest });
+                profile.Modules.Add(new ICSS.Modules.StartDefModule
+                {
+                    StartDef = new ICSS.StartDefs.TransitionOffsetStartDef { SceneName = "Tut_04", GateName = "right1" },
+                });
                 var chapelModule = ChapelPermanentOpenModule.ForCrest(crest);
                 if (chapelModule != null)
                 {
                     profile.Modules.Add(chapelModule);
                 }
-                if (crest == Crest.Wanderer)
+                var locName = crest switch
+                {
+                    Crest.Reaper => ICSS.RawData.LocationNames.Crest_of_Reaper,
+                    Crest.Beast => ICSS.RawData.LocationNames.Crest_of_Beast,
+                    Crest.Wanderer => ICSS.RawData.LocationNames.Crest_of_Wanderer,
+                    Crest.Architect => ICSS.RawData.LocationNames.Crest_of_Architect,
+                    Crest.Shaman => ICSS.RawData.LocationNames.Crest_of_Shaman,
+                    _ => null,
+                };
+                if (locName != null)
                 {
                     var finder = IC.ItemChangerHost.Singleton.Finder;
-                    profile.AddPlacement(finder.GetLocation("Wanderer_Crest")!.Wrap().Add(finder.GetItem("Arcane_Egg")!));
+                    var egg = finder.GetItem(ICSS.RawData.ItemNames.Arcane_Egg)!;
+                    profile.AddPlacement(finder.GetLocation(locName)!.Wrap().Add(egg));
                 }
             }
         }
