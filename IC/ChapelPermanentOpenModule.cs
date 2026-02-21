@@ -57,7 +57,7 @@ public class ChapelPermanentOpenModule : IC.Modules.Module
     {
         return fsm =>
         {
-            var state = MustGetState(fsm, "Crest Check");
+            var state = fsm.MustGetState("Crest Check");
             if (state == null)
             {
                 throw new System.InvalidOperationException("Crest Check state does not exist");
@@ -69,25 +69,15 @@ public class ChapelPermanentOpenModule : IC.Modules.Module
 
     private static void ForceArchitectDoorOpen(PlayMakerFSM fsm)
     {
-        var unlockedState = MustGetState(fsm, "Unlocked");
+        var unlockedState = fsm.MustGetState("Unlocked");
         var finishEntryTrans = "FINISH ENTRY";
         unlockedState.RemoveTransition(finishEntryTrans);
         unlockedState.AddTransition(finishEntryTrans, "Stay");
 
-        var entryState = MustGetState(fsm, "Entry from this gate?");
+        var entryState = fsm.MustGetState("Entry from this gate?");
         var falseTrans = "FALSE";
         entryState.RemoveTransition(falseTrans);
         entryState.AddTransition(falseTrans, "Unlocked");
-    }
-
-    private static PM.FsmState MustGetState(PlayMakerFSM fsm, string name)
-    {
-        var state = fsm.GetState(name);
-        if (state == null)
-        {
-            throw new System.InvalidOperationException($"FSM {fsm.FsmName} does not have a state {name}");
-        }
-        return state;
     }
 }
 

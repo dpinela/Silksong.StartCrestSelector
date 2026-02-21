@@ -20,9 +20,19 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
 
     private void Awake()
     {   
-        ModSettings = new(Config);
         Instance = this;
+        ModSettings = new(Config);
+        RegisterLocations();
         new HL.Harmony(Id).PatchAll();
+    }
+
+    private void RegisterLocations()
+    {
+        IC.ItemChangerHost.Singleton.Finder.DefineLocation(new CrestCorpseLocation()
+        {
+            SceneName = "Chapel_Wanderer",
+            Name = "Wanderer_Crest",
+        });
     }
 
     [HL.HarmonyPatch(typeof(UIManager), nameof(UIManager.StartNewGame))]
@@ -41,6 +51,11 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
                 if (chapelModule != null)
                 {
                     profile.Modules.Add(chapelModule);
+                }
+                if (crest == Crest.Wanderer)
+                {
+                    var finder = IC.ItemChangerHost.Singleton.Finder;
+                    profile.AddPlacement(finder.GetLocation("Wanderer_Crest")!.Wrap().Add(finder.GetItem("Arcane_Egg")!));
                 }
             }
         }
