@@ -27,9 +27,33 @@ public class YarnabyLocation : IC.Locations.AutoLocation
 
     private void HookYarnaby(PlayMakerFSM fsm)
     {
-        var cinematicState = fsm.MustGetState("Cinematic");
-        cinematicState.RemoveTransition("CINEMATIC END");
-        cinematicState.AddTransition("CINEMATIC END", "Crest Get Antic");
+        void GotoConvoIfObtained()
+        {
+            if (Placement!.AllObtained())
+            {
+                fsm.SendEvent("FINISHED");
+            }
+        }
+
+        void ModifyCursedCheckState(string stateName)
+        {
+            var state = fsm.MustGetState(stateName);
+            var i = state.IndexFirstActionOfType<PM.Actions.PlayerDataVariableTest>();
+            if (i == -1)
+            {
+                i = state.actions.Length;
+            }
+            state.InsertMethod(i, GotoConvoIfObtained);
+        }
+
+        ModifyCursedCheckState("Cursed? 3");
+        ModifyCursedCheckState("Cursed? 2");
+
+        var comboBarState = fsm.MustGetState("Combo Bar Prompt");
+        comboBarState.RemoveLastActionOfType<PM.Actions.SetFsmString>();
+        comboBarState.RemoveLastActionOfType<PM.Actions.CreateObject>();
+        comboBarState.RemoveTransition("GET ITEM MSG END");
+        comboBarState.AddTransition("FINISHED", "Crest Get Antic");
 
         var crestGetAnticState = fsm.MustGetState("Crest Get Antic");
         crestGetAnticState.RemoveLastActionOfType<PM.Actions.Wait>();
