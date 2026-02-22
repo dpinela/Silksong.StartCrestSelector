@@ -99,8 +99,8 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
                 if (locName != null)
                 {
                     var finder = IC.ItemChangerHost.Singleton.Finder;
-                    var egg = finder.GetItem(ICSS.RawData.ItemNames.Arcane_Egg)!;
-                    profile.AddPlacement(finder.GetLocation(locName)!.Wrap().Add(egg));
+                    var hunter = finder.GetItem(ICSS.RawData.ItemNames.Crest_of_Hunter)!;
+                    profile.AddPlacement(finder.GetLocation(locName)!.Wrap().Add(hunter));
                 }
             }
         }
