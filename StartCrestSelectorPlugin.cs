@@ -30,40 +30,6 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
 
     private void RegisterLocations()
     {
-        CG.List<IC.Locations.Location> locs = [
-            new CrestCorpseLocation()
-            {
-                SceneName = "Chapel_Wanderer",
-                Name = ICSS.RawData.LocationNames.Crest_of_Wanderer,
-            },
-            new CrestCorpseLocation()
-            {
-                SceneName = "Greymoor_20c",
-                Name = ICSS.RawData.LocationNames.Crest_of_Reaper,
-            },
-            new CrestCorpseLocation()
-            {
-                SceneName = "Ant_19",
-                Name = ICSS.RawData.LocationNames.Crest_of_Beast,
-            },
-            new CrestCorpseLocation()
-            {
-                SceneName = "Under_20",
-                Name = ICSS.RawData.LocationNames.Crest_of_Architect,
-            },
-            new CrestCorpseLocation()
-            {
-                SceneName = "Tut_05",
-                Name = ICSS.RawData.LocationNames.Crest_of_Shaman,
-            },
-            new YarnabyLocation()
-            {
-                SceneName = "Belltown_Room_doctor",
-                Name = ICSS.RawData.LocationNames.Crest_of_Witch,
-            },
-        ];
-        var sheet = new IC.FinderSheet<IC.Locations.Location>(locs.ToDictionary(loc => loc.Name), 0);
-        IC.ItemChangerHost.Singleton.Finder.DefineLocationSheet(sheet);
     }
 
     [HL.HarmonyPatch(typeof(UIManager), nameof(UIManager.StartNewGame))]

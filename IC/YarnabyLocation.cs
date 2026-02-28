@@ -9,7 +9,7 @@ namespace Silksong.StartCrestSelector;
 public class YarnabyLocation : IC.Locations.AutoLocation
 {
     [NJ.JsonIgnore]
-    private ICSS.FsmEditGroup? fsmEdits;    
+    private ICSS.FsmEditGroup? fsmEdits;
 
     protected override void DoLoad()
     {
