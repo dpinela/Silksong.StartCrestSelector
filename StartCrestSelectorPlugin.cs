@@ -44,10 +44,10 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
                 var profile = IC.ItemChangerHost.Singleton.ActiveProfile
                     ?? new(IC.ItemChangerHost.Singleton);
                 profile.Modules.Add(new StartCrestReplacementModule() { ReplacementCrest = crest });
-                profile.Modules.Add(new ICSS.Modules.StartDefModule
+                /*profile.Modules.Add(new ICSS.Modules.StartDefModule
                 {
                     StartDef = new ICSS.StartDefs.TransitionOffsetStartDef { SceneName = "Tut_04", GateName = "right1" },
-                });
+                });*/
                 var chapelModule = ChapelPermanentOpenModule.ForCrest(crest);
                 if (chapelModule != null)
                 {
@@ -69,11 +69,24 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
                     var hunter = finder.GetItem(ICSS.RawData.ItemNames.Crest_of_Hunter)!;
                     profile.AddPlacement(finder.GetLocation(locName)!.Wrap().Add(hunter));
                 }
-                var egg = finder.GetItem(ICSS.RawData.ItemNames.Arcane_Egg)!;
-                egg.AddTag(new IC.Tags.CostTag { Cost = new ICSS.Costs.RosaryCost { Amount = 5 } });
+
+                profile.AddPlacement(finder.GetLocation(ICSS.RawData.LocationNames.Start)!.Wrap().Add(finder.GetItem(crest switch
+                {
+                    Crest.Reaper => ICSS.RawData.ItemNames.Crest_of_Reaper,
+                    Crest.Beast => ICSS.RawData.ItemNames.Crest_of_Beast,
+                    Crest.Wanderer => ICSS.RawData.ItemNames.Crest_of_Wanderer,
+                    Crest.Architect => ICSS.RawData.ItemNames.Crest_of_Architect,
+                    Crest.Shaman => ICSS.RawData.ItemNames.Crest_of_Shaman,
+                    Crest.Witch => ICSS.RawData.ItemNames.Crest_of_Witch,
+                    Crest.Cursed => ICSS.RawData.ItemNames.Crest_of_Cursed_Witch,
+                    Crest.Cloakless => ICSS.RawData.ItemNames.Crest_of_Cloakless,
+                    _ => throw new System.InvalidOperationException("Hunter Crest not supposed to be set here"),
+                })!));
+                var pdEdit = profile.Modules.GetOrAdd<ICSS.Modules.PlayerDataEditModule>();
+                pdEdit.AddPDEdit(nameof(PlayerData.CurrentCrestID), trueCrestNames[(int)crest]);
+                
                 var eva = (ICSS.Placements.EvaPlacement)finder.GetLocation(ICSS.RawData.LocationNames.Eva)!.Wrap();
                 eva.DefaultItems = DEI.VesticrestBlue | DEI.VesticrestYellow | DEI.Sylphsong;
-                eva.Add(egg);
                 var hunter2 = finder.GetItem(ICSS.RawData.ItemNames.Crest_of_Hunter__Upgrade_1)!;
                 var hunter3 = finder.GetItem(ICSS.RawData.ItemNames.Crest_of_Hunter__Upgrade_2)!;
                 hunter3.AddTag(new IC.Tags.CostTag { Cost = new ICSS.Costs.ToolSlotCost { Amount = 27 }});
@@ -83,4 +96,17 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             }
         }
     }
+
+    private static readonly string[] trueCrestNames = new[]
+    {
+        "Hunter",
+        "Reaper",
+        "Wanderer",
+        "Warrior",
+        "Witch",
+        "Toolmaster",
+        "Spell",
+        "Cursed",
+        "Cloakless"
+    };
 }

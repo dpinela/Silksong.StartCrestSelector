@@ -18,7 +18,7 @@ public class StartCrestReplacementModule : IC.Modules.Module
 
     protected override void DoLoad()
     {
-        IC.ItemChangerHost.Singleton.LifecycleEvents.AfterStartNewGame += ReplaceStartingCrest;
+        IC.ItemChangerHost.Singleton.LifecycleEvents.AfterStartNewGame += RemoveStartingCrest;
         act3Hook = new(typeof(GameManager).GetMethod(
             nameof(GameManager.StartAct3),
             SR.BindingFlags.NonPublic | SR.BindingFlags.Instance
@@ -27,19 +27,16 @@ public class StartCrestReplacementModule : IC.Modules.Module
 
     protected override void DoUnload()
     {
-        IC.ItemChangerHost.Singleton.LifecycleEvents.AfterStartNewGame -= ReplaceStartingCrest;
+        IC.ItemChangerHost.Singleton.LifecycleEvents.AfterStartNewGame -= RemoveStartingCrest;
         act3Hook!.Dispose();
         act3Hook = null;
     }
 
-    private void ReplaceStartingCrest()
+    private void RemoveStartingCrest()
     {
-        var crest = trueCrestNames[(int)ReplacementCrest];
         // PlayerData.SetupNewPlayerData gives and equips the Hunter Crest before we can do
         // anything about it; best we can do is override it here.
         PlayerData.instance.ToolEquips = new();
-        PlayerData.instance.ToolEquips.SetData(crest, new ToolCrestsData.Data { IsUnlocked = true });
-        PlayerData.instance.CurrentCrestID = crest;
     }
 
     private void EquipReplacementCrestInAct3(MM.Cil.ILContext il)
@@ -61,19 +58,6 @@ public class StartCrestReplacementModule : IC.Modules.Module
             .Remove()
             .Emit(Cil.OpCodes.Call, replacementCrestGetter);
     }
-
-    private static readonly string[] trueCrestNames = new[]
-    {
-        "Hunter",
-        "Reaper",
-        "Wanderer",
-        "Warrior",
-        "Witch",
-        "Toolmaster",
-        "Spell",
-        "Cursed",
-        "Cloakless"
-    };
 
     private static readonly string[] crestGetterNames = new[]
     {
