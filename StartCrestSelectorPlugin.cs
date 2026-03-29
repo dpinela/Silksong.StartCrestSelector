@@ -43,16 +43,11 @@ public partial class StartCrestSelectorPlugin : Bep.BaseUnityPlugin
             {
                 var profile = IC.ItemChangerHost.Singleton.ActiveProfile
                     ?? new(IC.ItemChangerHost.Singleton);
-                profile.Modules.Add(new StartCrestReplacementModule() { ReplacementCrest = crest });
+                profile.Modules.Add(new ICSS.Modules.StartCrestReplacementModule() { ReplacementCrestID = trueCrestNames[(int)crest] });
                 /*profile.Modules.Add(new ICSS.Modules.StartDefModule
                 {
                     StartDef = new ICSS.StartDefs.TransitionOffsetStartDef { SceneName = "Tut_04", GateName = "right1" },
                 });*/
-                var chapelModule = ChapelPermanentOpenModule.ForCrest(crest);
-                if (chapelModule != null)
-                {
-                    profile.Modules.Add(chapelModule);
-                }
                 var locName = crest switch
                 {
                     Crest.Reaper => ICSS.RawData.LocationNames.Crest_of_Reaper,
